@@ -36,7 +36,9 @@ def get_canonical_version(version: str) -> str:
     return version
 
 
-def stdlib_list(version: str | None = None) -> list[str]:
+def stdlib_list(
+    version: str | None = None, *, top_level_only: bool = False, exclude_test_package: bool = False
+) -> list[str]:
     """
     Given a ``version``, return a ``list`` of names of the Python Standard
     Libraries for that version.
@@ -45,6 +47,10 @@ def stdlib_list(version: str | None = None) -> list[str]:
         (formatted as ``X.Y``, e.g. ``"2.7"`` or ``"3.10"``).
 
         If not specified, the current version of Python will be used.
+
+    :param bool top_level_only: Return each top-level name once, in order of first
+        appearance, including names inferred from submodules.
+    :param bool exclude_test_package: Omit Python's ``test`` package and its submodules.
 
     :return: A list of standard libraries from the specified version of Python
     :rtype: list
@@ -60,9 +66,13 @@ def stdlib_list(version: str | None = None) -> list[str]:
 
     data = pkgutil.get_data("stdlib_list", module_list_file).decode()  # type: ignore[union-attr]
 
-    result = [y for x in data.splitlines() if (y := x.strip())]
+    modules = (name for line in data.splitlines() if (name := line.strip()))
+    if exclude_test_package:
+        modules = (name for name in modules if name != "test" and not name.startswith("test."))
+    if top_level_only:
+        return list(dict.fromkeys(name.partition(".")[0] for name in modules))
 
-    return result
+    return list(modules)
 
 
 @lru_cache(maxsize=16)

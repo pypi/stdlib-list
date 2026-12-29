@@ -18,6 +18,22 @@ In particular:
     Out[3]: ['__future__', '__main__', '_dummy_thread', '_thread', 'abc', 'aifc']
 
 
+Filtering the List
+------------------
+
+Use ``top_level_only=True`` to get each top-level name once. For example,
+``email.message`` and ``email.mime.text`` both contribute the name ``email``.
+Use ``exclude_test_package=True`` to omit ``test`` and its submodules while
+keeping ``unittest``. You can combine both options::
+
+    >>> from stdlib_list import stdlib_list
+    >>> libs = stdlib_list("3.8", top_level_only=True, exclude_test_package=True)
+    >>> "email" in libs and "email.message" not in libs
+    True
+    >>> "test" in libs
+    False
+
+
 Checking if a Module is part of stdlib
 --------------------------------------
 
